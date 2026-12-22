@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { promisify } from "node:util";
+import { describeError } from "./run-log.js";
 import { inflateRaw } from "node:zlib";
 import { delay } from "./http.js";
 
@@ -52,7 +53,7 @@ export async function fetchGtfsZip(
     }
     if (attempt < MAX_ATTEMPTS) {
       const backoff = 500 * 2 ** (attempt - 1);
-      console.warn(`[${logTag}] attempt ${attempt} failed; retrying in ${backoff}ms`);
+      console.warn(`[${logTag}] attempt ${attempt} failed (${describeError(lastError)}); retrying in ${backoff}ms`);
       await delay(backoff);
     }
   }

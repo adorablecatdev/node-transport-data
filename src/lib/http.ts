@@ -1,3 +1,5 @@
+import { describeError } from "./run-log.js";
+
 const RETRY_STATUSES = new Set([403, 408, 425, 429, 500, 502, 503, 504]);
 const MAX_ATTEMPTS = 5;
 
@@ -25,7 +27,7 @@ export async function fetchJson<T>(url: string): Promise<T> {
     }
     if (attempt < MAX_ATTEMPTS) {
       const backoff = 500 * 2 ** (attempt - 1);
-      console.warn(`[http] attempt ${attempt} failed for ${url}; retrying in ${backoff}ms`);
+      console.warn(`[http] attempt ${attempt} failed for ${url} (${describeError(lastError)}); retrying in ${backoff}ms`);
       await delay(backoff);
     }
   }
@@ -52,7 +54,7 @@ export async function fetchText(url: string): Promise<string> {
     }
     if (attempt < MAX_ATTEMPTS) {
       const backoff = 500 * 2 ** (attempt - 1);
-      console.warn(`[http] attempt ${attempt} failed for ${url}; retrying in ${backoff}ms`);
+      console.warn(`[http] attempt ${attempt} failed for ${url} (${describeError(lastError)}); retrying in ${backoff}ms`);
       await delay(backoff);
     }
   }
